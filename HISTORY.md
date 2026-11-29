@@ -1,6 +1,6 @@
 # RELEASE HISTORY
 
-## Unreleased (0.8.0)
+## 0.8.0 / 2026-11-29
 
 Anise is brought up to date, for Ruby 3.1 and up.
 
