@@ -69,6 +69,22 @@ object gets its own copy, and a Proc is called in the object for the value.
 
     X.new.list  #=> []
 
+One thing to know: in a class that extends `Annotative::Attributes`, a
+`private` or `protected` line on its own does not apply to the attributes
+after it. Ruby keeps that setting for the class body alone, where a method
+that wraps `attr` cannot see it. Name the attributes instead:
+
+    class X
+      extend Anise::Annotative::Attributes
+
+      attr :a, :doc => "one way"
+      private :a
+
+      private attr(:b, :doc => "another")
+    end
+
+Methods defined with `def` are not affected.
+
 Any of these modules can be used in conjunction. Since both `Annotative::Methods`
 and `Annotative::Attributes` preclude `Annotations` all three can be used by simply
 using the later two.

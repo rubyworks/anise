@@ -17,6 +17,20 @@ module Anise
     #
     # See {Annotation} module for more information.
     #
+    # One thing to know: a `private` or `protected` line on its own does
+    # not apply to the attributes that follow it. Ruby keeps that setting
+    # for the class body alone, where a method that wraps `attr` can't see
+    # it. Name the attributes instead:
+    #
+    #   class X
+    #     extend Anise::Annotative::Attributes
+    #
+    #     attr :a, :doc => "one way"
+    #     private :a
+    #
+    #     private attr(:b, :doc => "another")
+    #   end
+    #
     # @todo Currently annotated attributes alwasy use the standard
     #       annotator (:ann). In the future we might make this customizable.
     #
@@ -73,7 +87,7 @@ module Anise
             else
               harg[:class] = args.pop if args.last.is_a?(Class)
 
-              super(*args) #attr_method.call(*args)
+              made = super(*args)
 
               args.each{|a| ann(a.to_sym,harg)}
 
@@ -88,8 +102,14 @@ module Anise
                 attr_callback(self, args, harg)
               end
 
-              # return the names of the attributes created
-              return args
+              # Return the names of the methods made, as Ruby's own attr
+              # methods do, so that `private attr_accessor(...)` covers
+              # the writers too. Failing that, the attributes' names.
+              if Array === made && !made.empty? && made.all?{ |m| Symbol === m }
+                return made
+              else
+                return args.map{ |a| a.to_sym }
+              end
             end
           end
         end

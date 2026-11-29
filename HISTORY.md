@@ -22,6 +22,13 @@ Changes:
 * The QED demonstrations run on QED 3, in CI, and have a new one on
   namespaces.
 
+* The annotated `attr` methods return the names of the methods they
+  made, as Ruby's own do, so `private attr_accessor(:a, :doc=>"x")`
+  makes the writer private as well. They returned the attributes' names.
+
+Documented, not changed: a `private` line on its own does not apply to
+annotated attributes. See the README.
+
 Fixes:
 
 * `instance_attributes` and `classified_attributes` were always empty.

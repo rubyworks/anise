@@ -79,6 +79,37 @@ testcase Anise::Annotative::Attributes do
 
   end
 
+  context "visibility" do
+
+    test "attributes are made private by name" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr :a, :doc=>"one way"
+        private :a
+        private attr(:b, :doc=>"another")
+        private attr_accessor(:c, :d, :default=>1)
+      end
+      c.private_method_defined?(:a).assert == true
+      c.private_method_defined?(:b).assert == true
+      c.private_method_defined?(:c=).assert == true
+      c.private_method_defined?(:d=).assert == true
+      c.private_method_defined?(:d).assert == true
+      c.ann(:b, :doc).assert == "another"
+    end
+
+    test "a private line alone does not reach them, though it does a def" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        private
+        attr :a, :doc=>"x"
+        def m; end
+      end
+      c.private_method_defined?(:a).assert == false
+      c.private_method_defined?(:m).assert == true
+    end
+
+  end
+
   context "the :default annotation" do
 
     test "is what the reader gives until the attribute is set" do
