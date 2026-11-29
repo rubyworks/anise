@@ -41,5 +41,5 @@ custom procedure.
 
 See that it is set.
   
-    Y.list #=> [[:see, "See here!"]]
+    Y.list.should == [[:see, "See here!"]]
 

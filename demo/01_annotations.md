@@ -35,7 +35,7 @@ Given a sample class Y, we can use a standard callback method #annotation_added(
         attr :last_callback
 
         def annotation_added(ref, ns)
-          @last_callback = [ns, ref, ann(ref/ns)]
+          @last_callback = [ns, ref, ann("#{ref}/#{ns}")]
         end
       end
     end

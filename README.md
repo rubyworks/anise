@@ -1,13 +1,9 @@
 # Anise
 
-[Homepage](http://rubyworks.github.com/anise) /
-[Documentation](http://rubydoc.info/gems/anise) /
-[Report Issue](http://github.com/rubyworks/anise/issues) /
-[Source Code](http://github.com/rubyworks/anise)
-
-[![Gem Version](https://badge.fury.io/rb/anise.png)](http://badge.fury.io/rb/anise)
-[![Build Status](https://secure.travis-ci.org/rubyworks/anise.png)](http://travis-ci.org/rubyworks/anise) &nbsp; &nbsp;
-[![Flattr Me](http://api.flattr.com/button/flattr-badge-large.png)](http://flattr.com/thing/324911/Rubyworks-Ruby-Development-Fund)
+[Source Code](https://github.com/rubyworks/anise) /
+[Documentation](https://rubydoc.info/gems/anise) /
+[Report Issue](https://github.com/rubyworks/anise/issues) &nbsp; &nbsp;
+[![CI](https://github.com/rubyworks/anise/actions/workflows/ci.yml/badge.svg)](https://github.com/rubyworks/anise/actions/workflows/ci.yml)
 
 
 ## *Dynamic Annotations for Ruby*
@@ -43,7 +39,7 @@ module.
 
     X.ann(:baz)  #=> {:class=>Integer, :max=>10}
 
-Mewthod annotations can be had via the `Annotative::Methods` module.
+Method annotations can be had via the `Annotative::Methods` module.
 
     class X
       extend Anise::Annotative::Methods
@@ -61,6 +57,34 @@ Mewthod annotations can be had via the `Annotative::Methods` module.
 
     X.ann(:bar)  #=> {:doc=>"This is an entry."}
 
+An attribute's `:default` annotation is its value until it is set. Each
+object gets its own copy, and a Proc is called in the object for the value.
+
+    class X
+      extend Anise::Annotative::Attributes
+
+      attr_accessor :list, :default => []
+      attr_accessor :size, :default => proc{ list.size }
+    end
+
+    X.new.list  #=> []
+
+One thing to know: in a class that extends `Annotative::Attributes`, a
+`private` or `protected` line on its own does not apply to the attributes
+after it. Ruby keeps that setting for the class body alone, where a method
+that wraps `attr` cannot see it. Name the attributes instead:
+
+    class X
+      extend Anise::Annotative::Attributes
+
+      attr :a, :doc => "one way"
+      private :a
+
+      private attr(:b, :doc => "another")
+    end
+
+Methods defined with `def` are not affected.
+
 Any of these modules can be used in conjunction. Since both `Annotative::Methods`
 and `Annotative::Attributes` preclude `Annotations` all three can be used by simply
 using the later two.
@@ -73,115 +97,90 @@ using the later two.
      end
 
 Note also that the `Anise` module is clean and contains only modules and classes
-with detailed names starting the "Annotat-", so it is prefectly convenient for
-inclusion in the toplevel namespace or your own applications namespace.
+with detailed names starting with "Annotat-", so it can be included in your own
+application's namespace, and its modules reached from there.
 
     module MyApp
       include Anise
 
       class Foo
-        extend Annotative::Attributes
+        extend MyApp::Annotative::Attributes
 
         ...
       end
     end
 
 
+## More
+
+An annotation's reference can be anything, not only a method's name, and
+annotations pass from a class or module to those that inherit from it.
+
+    class X
+      extend Anise::Annotations
+
+      ann :@count, :valid => lambda{ |x| x.is_a?(Integer) }
+    end
+
+    class Y < X
+    end
+
+    Y.ann(:@count, :valid)  #=> the lambda
+
+Annotations are kept in namespaces. The standard one is `ann`. Another is
+named after a slash, which is how to write an annotator of your own:
+
+    class X
+      def self.doc(ref, *keys)
+        ann "#{ref}/doc", *keys
+      end
+
+      doc :grape, :text => "A fruit."
+    end
+
+    X.doc(:grape, :text)  #=> "A fruit."
+
+With `require 'anise/core_ext'`, the reference and namespace can also be
+written `:grape/:doc`. That adds a `/` method to Symbol and String, so it
+is left for you to ask for.
+
+To have `ann` in every class and module without extending each one, use
+`require 'anise/universal'`.
+
+A class is told of each annotation by its `annotation_added(ref, namespace)`
+class method, if it defines one.
+
+
 ## Installation
 
-### RubyGems
+It needs Ruby 3.1 or newer.
 
-RubyGems.org hosts the [gem](http://rubygems.org/gems/anise) package.
-To install via RubyGems simply open a console and type:
-
-    gem install anise
-
-### Setup.rb (not recommended)
-
-To manually install you will need Setup.rb (see http://setup.rubyforge.org).
-Then download the tarball package and do:
-
-    $ tar -xvzf anise-0.2.0.tgz
-    $ cd anise-0.2.0
-    $ sudo setup.rb all
+    $ gem install anise
 
 
 ## Documentation
 
-### Demonstrations
+The [demonstrations](https://github.com/rubyworks/anise/tree/master/demo)
+in `demo/` walk through each feature. They are [QED](https://github.com/rubyworks/qed)
+documents, so every example in them is run and checked.
 
-Fully tested demonstrations can be seen in the DEMO document.
-
-### API Reference
-
-The [API documentation](http://rubydoc.info/gems/anise/frames) is available 
-in YARD format via [rubydoc.info](a href="http://rubydoc.info").
-
-
-## Support
-
-If you experience a problem, have a question or a feature request file a ticket
-with the [issue tracker](http://github.com/rubyworks/anise/issues) on GitHub.
-
-If you would like to discuss something about this project in more detail try
-contacting the author(s) via the Rubyworks [IRC channel](http://chat.us.freenode.net/rubyworks)
-or the [Mailing List](http://groups.google.com/groups/rubyworks-mailinglist).
+The [API documentation](https://rubydoc.info/gems/anise) is on rubydoc.info.
 
 
 ## Development
 
-### Contributing
+Anise is on [GitHub](https://github.com/rubyworks/anise). Problems,
+questions and requests go in the
+[issue tracker](https://github.com/rubyworks/anise/issues); to contribute,
+fork the repository and send a pull request.
 
-If you would like to contribute code or documentation to the Anise project, fork
-the upstream repository and create a branch for you changes. When your changes are
-ready for review (and no, they do not have to 100% perfect if you still have some
-issues you need help working out) then submit a pull request.
+Anise has demonstrations, run with [QED](https://github.com/rubyworks/qed),
+and unit tests, written with [Spectrum](https://github.com/rubyworks/spectrum)
+on [Rubytest](https://github.com/rubyworks/rubytest):
 
-It you need to personally discuss some ideas or issues you can try to get up with
-us via the mailing list or the IRC channel.
-
-* [IRC Channel](irc://irc.freenode.net/rubyworks) /
-* [Mailing List](http://googlegroups.com/group/rubyworks-mailinglist)
-
-### Git Repository
-
-The [upstream git repository](http://github.com/rubyworks/anise.git) is 
-hosted on [GitHub](http://github.com/rubyworks/anise).
-
-### Development Requirements
-
-Anise uses the following development tools.
-
-* [qed](http://rubyworks.github.com/qed) (test development)
-* [ae](http://rubyworks.github.com/ae) (test development)
-* [citron](http://rubyworks.github.com/citron) (test development)
-* [rubytest-cli](http://rubyworks.github.com/rubytest-cli) (test development)
-* [detroit](http://rubyworks.github.com/detroit) (build development)
-* [ergo](http://rubyworks.github.com/ergo) (build development)
-
-### Test Instructions
-
-Ainse has two test suites, one using [QED](http://rubyworks.github.com/qed) and
-the other using [Citron](http://rubyworks.github.com/citron) which is built on
-[RubyTest](http://rubyworks.github.com/rubytest).
-
-To run the QED demonstrations simple run:
-
-    $ qed
-
-To run the Citron-based unit tests use:
-
-    $ rubytest
-
-
-## Authors
-
-* Trans &lt;[transfire@gmail.com](mailto:transfire@gmail.com)&gt;
-
-
-## Organizations
-
-* [Rubyworks](http://rubyworks.github.com)
+    $ bundle install
+    $ bundle exec rake demo
+    $ bundle exec rake test
 
 
 ## Copyrights
@@ -189,8 +188,8 @@ To run the Citron-based unit tests use:
 Copyright (c) 2008 Rubyworks. All rights reserved.
 
 This program is distributed under the terms of the
-[BSD-2-Clause](http://www.spdx.org/licenses/BSD-2-Clause) license.
+[BSD-2-Clause](https://spdx.org/licenses/BSD-2-Clause) license.
 
-See LICNESE.txt file for details.
+See LICENSE.txt for details.
 
 This project was created on *2008-02-21*.

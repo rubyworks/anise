@@ -59,6 +59,8 @@ module Anise
   #     def self.cool(ref, *keys)
   #       ann "#{ref}/cool", *keys
   #     end
+  #
+  #     cool :a, :desc => "Awesome!"
   #   end
   #
   #   X.cool(:a, :desc) #=> "Awesome!"
@@ -84,12 +86,14 @@ module Anise
 
     # Get/set annotations.
     #
+    # A namespace other than the standard one is given after a slash.
+    #
     # @examples
     #   ann :ref, :key=>value
-    #   ann :ref/:ns, :key=>value
+    #   ann 'ref/ns', :key=>value
     #
     #   ann :ref, :key
-    #   ann :ref/:ns, :key
+    #   ann 'ref/ns', :key
     #
     def ann(ref, *keys)
       if ref.to_s.index('/')

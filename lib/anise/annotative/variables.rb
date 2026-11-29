@@ -63,7 +63,7 @@ module Anise
             raise ArgumentError, "not a valid instance variable -- #{iv}"
           end
         else
-          variable_annotator(iv, ns, &block)
+          variable_annotator(iv, &block)
         end
       end
 
@@ -78,14 +78,15 @@ module Anise
           else
             ns = :ann
           end
-          value = instance_variable_get(iv)
+          # Only a variable that has been set since the last method
+          # annotates this one.
+          next unless instance_variable_defined?(iv)
+          value = remove_instance_variable(iv)
           if block
             block.call(sym, value)
           else
-            ann(sym/ns, iv=>value)
+            ann("#{sym}/#{ns}", iv=>value)
           end
-          # TODO: can we undefine the instance variable?
-          instance_variable_set(iv, nil)
         end
         super(sym) if defined?(super)
       end

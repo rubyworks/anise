@@ -1,5 +1,46 @@
 # RELEASE HISTORY
 
+## Unreleased (0.8.0)
+
+Anise is brought up to date, for Ruby 3.1 and up.
+
+Changes:
+
+* An attribute's `:default` annotation is now its default value:
+  `attr :list, :default=>[]`. Each object gets its own copy; a Proc is
+  called in the object for the value. (#1)
+* `Symbol#/` and `String#/` are no longer added by `require 'anise'`.
+  To write `ann :ref/:ns`, add `require 'anise/core_ext'`; without it,
+  write the reference as `'ref/ns'`.
+* `Module#attribute_methods` is no longer added. A class that defines an
+  `attribute_methods` class method of its own still has it used.
+* `Anise::VERSION` is a plain constant. `Anise.metadata` and the
+  `anise.yml` file behind it are gone.
+* The annotations waiting for the next method are kept by each class,
+  with `pending_annotations`, in place of one table shared by all.
+* The unit tests run on Spectrum, and now assert what they describe.
+* The QED demonstrations run on QED 3, in CI, and have a new one on
+  namespaces.
+
+* The annotated `attr` methods return the names of the methods they
+  made, as Ruby's own do, so `private attr_accessor(:a, :doc=>"x")`
+  makes the writer private as well. They returned the attributes' names.
+
+Documented, not changed: a `private` line on its own does not apply to
+annotated attributes. See the README.
+
+Fixes:
+
+* `instance_attributes` and `classified_attributes` were always empty.
+* An `attr_` method defined by the class itself, as opposed to one it
+  inherited, could not be annotated: it raised NoMethodError.
+* `attr_callback` was itself treated as an attribute method.
+* A variable annotator annotated every method defined after it, with
+  nil, where it should annotate only the next method after the variable
+  is set. The variable is now removed once used.
+* `Annotative::Variables#annotator` raised NameError.
+
+
 ## 0.7.0 / 2012-03-26
 
 This release has some major API changes. Most significantly a number

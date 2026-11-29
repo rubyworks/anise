@@ -1,25 +1,9 @@
-#require 'facets/inheritor' # removed dependency
-
-class Module
-  #
-  # Module extension to return attribute methods. These are all methods
-  # that start with `attr_`. This method can be overriden in special cases
-  # to work with attribute annotations.
-  #
-  def attribute_methods
-    list = []
-    public_methods(true).each do |m|
-      list << m if m.to_s =~ /^attr_/
-    end
-    protected_methods(true).each do |m|
-      list << m if m.to_s =~ /^attr_/
-    end
-    private_methods(true).each do |m|
-      list << m if m.to_s =~ /^attr_/
-    end
-    return list
-  end
-end
+# Optional core extensions, loaded with `require 'anise/core_ext'`. They
+# let a reference and its namespace be written with a slash:
+#
+#   ann :foo/:doc, :text => "..."
+#
+# Without them, write it as a symbol or string: `ann :'foo/doc', ...`.
 
 class Symbol
   #
@@ -27,10 +11,10 @@ class Symbol
   #
   # @example
   #   :foo/:bar  #=> :'foo/bar'
-  # 
+  #
   def /(other)
     "#{self}/#{other}".to_sym
-  end
+  end unless method_defined?(:/)
 end
 
 class String
@@ -39,11 +23,10 @@ class String
   #
   # @example
   #   'foo'/'bar'  #=> 'foo/bar'
-  # 
+  #
   def /(other)
     "#{self}/#{other}"
-  end
+  end unless method_defined?(:/)
 end
 
 # Copyright (c) 2006 Rubyworks. All rights reserved. (BSD-2-Clause License)
-
