@@ -57,6 +57,18 @@ Method annotations can be had via the `Annotative::Methods` module.
 
     X.ann(:bar)  #=> {:doc=>"This is an entry."}
 
+An attribute's `:default` annotation is its value until it is set. Each
+object gets its own copy, and a Proc is called in the object for the value.
+
+    class X
+      extend Anise::Annotative::Attributes
+
+      attr_accessor :list, :default => []
+      attr_accessor :size, :default => proc{ list.size }
+    end
+
+    X.new.list  #=> []
+
 Any of these modules can be used in conjunction. Since both `Annotative::Methods`
 and `Annotative::Attributes` preclude `Annotations` all three can be used by simply
 using the later two.

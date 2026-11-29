@@ -77,6 +77,10 @@ module Anise
 
               args.each{|a| ann(a.to_sym,harg)}
 
+              if harg.key?(:default) && DEFAULTING.include?(attr_method_name.to_sym)
+                args.each{ |a| Attributes.define_default_reader(self, a.to_sym) }
+              end
+
               instance_attributes!.concat(args)  #merge!
 
               # Use this callback to customize for your needs.
@@ -90,6 +94,42 @@ module Anise
           end
         end
         base.prepend(wrapper)
+      end
+
+      # The attribute methods whose readers honor a :default annotation.
+      DEFAULTING = [:attr, :attr_reader, :attr_accessor]
+
+      #
+      # Redefine an attribute's reader to give its :default annotation
+      # while the attribute has not been set. Once set, to anything, nil
+      # included, the reader gives what was set.
+      #
+      # The default is looked up when it is first needed, so a subclass
+      # can change it with `ann :name, :default=>value`. Each instance
+      # gets its own copy (a +dup+), so a default such as `[]` is not
+      # shared. A Proc is called instead, in the instance, and what it
+      # returns is the default.
+      #
+      def self.define_default_reader(base, name)
+        ivar = "@#{name}"
+        hide = base.private_method_defined?(name) ? :private :
+               base.protected_method_defined?(name) ? :protected : nil
+
+        base.module_eval do
+          remove_method(name) if method_defined?(name, false) || private_method_defined?(name, false)
+
+          define_method(name) do
+            unless instance_variable_defined?(ivar)
+              from  = self.class.respond_to?(:ann) ? self.class : base
+              value = from.ann(name, :default)
+              value = Proc === value ? instance_exec(&value) : value.dup
+              instance_variable_set(ivar, value)
+            end
+            instance_variable_get(ivar)
+          end
+
+          __send__(hide, name) if hide
+        end
       end
 
       #

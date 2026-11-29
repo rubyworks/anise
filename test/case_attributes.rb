@@ -79,6 +79,92 @@ testcase Anise::Annotative::Attributes do
 
   end
 
+  context "the :default annotation" do
+
+    test "is what the reader gives until the attribute is set" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr_accessor :size, :default=>10
+      end
+      o = c.new
+      o.size.assert == 10
+      o.size = 3
+      o.size.assert == 3
+      c.ann(:size, :default).assert == 10
+    end
+
+    test "each instance has its own copy" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr :list, :default=>[]
+      end
+      a, b = c.new, c.new
+      a.list << 1
+      a.list.assert == [1]
+      b.list.assert == []
+      c.ann(:list, :default).assert == []
+    end
+
+    test "a proc is called in the instance" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr_reader :name, :default=>"x"
+        attr_reader :label, :default=>proc{ name.upcase }
+      end
+      c.new.label.assert == "X"
+    end
+
+    test "an attribute set to nil or false stays that way" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr_accessor :flag, :default=>true
+      end
+      o = c.new
+      o.flag = false
+      o.flag.assert == false
+      o.flag = nil
+      o.flag.assert == nil
+    end
+
+    test "a subclass can change it" do
+      x = Class.new do
+        extend Anise::Annotative::Attributes
+        attr :size, :default=>10
+      end
+      y = Class.new(x){ ann :size, :default=>20 }
+      y.new.size.assert == 20
+      x.new.size.assert == 10
+    end
+
+    test "it works for an attribute of a module" do
+      m = Module.new do
+        extend Anise::Annotative::Attributes
+        attr :size, :default=>10
+      end
+      c = Class.new{ include m }
+      c.new.size.assert == 10
+    end
+
+    test "the attribute can be made private" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr :secret, :default=>1
+        private :secret
+      end
+      c.private_method_defined?(:secret).assert == true
+      c.new.__send__(:secret).assert == 1
+    end
+
+    test "attributes without one are left as they are" do
+      c = Class.new do
+        extend Anise::Annotative::Attributes
+        attr :a, :doc=>"x"
+      end
+      c.new.a.assert == nil
+    end
+
+  end
+
   context "instance_attributes" do
 
     test "lists the attributes defined" do

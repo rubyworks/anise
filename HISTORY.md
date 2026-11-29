@@ -6,6 +6,9 @@ Anise is brought up to date, for Ruby 3.1 and up.
 
 Changes:
 
+* An attribute's `:default` annotation is now its default value:
+  `attr :list, :default=>[]`. Each object gets its own copy; a Proc is
+  called in the object for the value. (#1)
 * `Symbol#/` and `String#/` are no longer added by `require 'anise'`.
   To write `ann :ref/:ns`, add `require 'anise/core_ext'`; without it,
   write the reference as `'ref/ns'`.
