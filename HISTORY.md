@@ -15,8 +15,9 @@ Changes:
   `anise.yml` file behind it are gone.
 * The annotations waiting for the next method are kept by each class,
   with `pending_annotations`, in place of one table shared by all.
-* Tests run on Spectrum, and now assert what they describe. The QED
-  demonstrations are folded into them.
+* The unit tests run on Spectrum, and now assert what they describe.
+* The QED demonstrations run on QED 3, in CI, and have a new one on
+  namespaces.
 
 Fixes:
 

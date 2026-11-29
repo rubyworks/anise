@@ -132,8 +132,11 @@ It needs Ruby 3.1 or newer.
 
 ## Documentation
 
+The [demonstrations](https://github.com/rubyworks/anise/tree/master/demo)
+in `demo/` walk through each feature. They are [QED](https://github.com/rubyworks/qed)
+documents, so every example in them is run and checked.
+
 The [API documentation](https://rubydoc.info/gems/anise) is on rubydoc.info.
-The tests, in `test/`, are written as examples of each feature.
 
 
 ## Development
@@ -143,10 +146,12 @@ questions and requests go in the
 [issue tracker](https://github.com/rubyworks/anise/issues); to contribute,
 fork the repository and send a pull request.
 
-The tests use [Spectrum](https://github.com/rubyworks/spectrum) on
-[Rubytest](https://github.com/rubyworks/rubytest):
+Anise has demonstrations, run with [QED](https://github.com/rubyworks/qed),
+and unit tests, written with [Spectrum](https://github.com/rubyworks/spectrum)
+on [Rubytest](https://github.com/rubyworks/rubytest):
 
     $ bundle install
+    $ bundle exec rake demo
     $ bundle exec rake test
 
 

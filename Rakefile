@@ -18,4 +18,11 @@ task 'test' do
   sh 'rubytest -Ilib -r spectrum/testcase -r ./test/helper test/case_*.rb'
 end
 
-task 'default' => 'test'
+desc 'run the QED demonstrations'
+task 'demo' do
+  sh 'qed -Ilib demo/*.md'
+  # these make annotations universal, so they run on their own
+  sh 'qed -Ilib demo/toplevel'
+end
+
+task 'default' => ['test', 'demo']
