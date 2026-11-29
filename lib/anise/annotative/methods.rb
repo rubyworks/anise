@@ -2,8 +2,6 @@ module Anise
 
   module Annotative
 
-    # TODO: Ensure thread-safety of <code>@_pending_annotations</code> variable.
-
     # The Annotator::Method module allows for the creation of annotations
     # which attach to the next method defined.
     #
@@ -46,10 +44,10 @@ module Anise
       include Annotations
 
       #
-      # This a temporary store used to create method annotations.
+      # The annotations waiting for the next method to be defined.
       #
-      def self.pending_annotations
-        @_pending_annotations ||= Hash.new{ |h,k| h[k] = [] }
+      def pending_annotations
+        @_pending_annotations ||= []
       end
 
       #
@@ -65,7 +63,7 @@ module Anise
         (class << self; self; end).module_eval do
           define_method(name) do |*args|
             anns = { name => (args.size > 1 ? args : args.first) }
-            Methods.pending_annotations[self] << [anns, block]
+            pending_annotations << [anns, block]
           end
         end
       end
@@ -93,7 +91,7 @@ module Anise
       #
       def method_annotation(*args, &block)
         anns = (Hash === args.last ? args.pop : {})
-        Methods.pending_annotations[self] << [anns, block]
+        pending_annotations << [anns, block]
       end
 
       #
@@ -103,8 +101,9 @@ module Anise
       #   The name of the method added.
       #
       def method_added(sym)
-        annotations = Methods.pending_annotations[self]
-        annotations.each do |anns, block|
+        pending = pending_annotations
+        @_pending_annotations = []
+        pending.each do |anns, block|
           if block
             block.call(sym)
           else
@@ -114,11 +113,10 @@ module Anise
               else
                 ns = :ann
               end
-              ann(sym/ns, name=>value)
+              ann("#{sym}/#{ns}", name=>value)
             end
           end
         end
-        Methods.pending_annotations[self] = []
         super if defined?(super)
       end
 

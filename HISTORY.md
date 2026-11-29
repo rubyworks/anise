@@ -1,5 +1,35 @@
 # RELEASE HISTORY
 
+## Unreleased (0.8.0)
+
+Anise is brought up to date, for Ruby 3.1 and up.
+
+Changes:
+
+* `Symbol#/` and `String#/` are no longer added by `require 'anise'`.
+  To write `ann :ref/:ns`, add `require 'anise/core_ext'`; without it,
+  write the reference as `'ref/ns'`.
+* `Module#attribute_methods` is no longer added. A class that defines an
+  `attribute_methods` class method of its own still has it used.
+* `Anise::VERSION` is a plain constant. `Anise.metadata` and the
+  `anise.yml` file behind it are gone.
+* The annotations waiting for the next method are kept by each class,
+  with `pending_annotations`, in place of one table shared by all.
+* Tests run on Spectrum, and now assert what they describe. The QED
+  demonstrations are folded into them.
+
+Fixes:
+
+* `instance_attributes` and `classified_attributes` were always empty.
+* An `attr_` method defined by the class itself, as opposed to one it
+  inherited, could not be annotated: it raised NoMethodError.
+* `attr_callback` was itself treated as an attribute method.
+* A variable annotator annotated every method defined after it, with
+  nil, where it should annotate only the next method after the variable
+  is set. The variable is now removed once used.
+* `Annotative::Variables#annotator` raised NameError.
+
+
 ## 0.7.0 / 2012-03-26
 
 This release has some major API changes. Most significantly a number
